@@ -1,0 +1,66 @@
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Arbeitnow's job board is free and doesn't require a key:
+// https://www.arbeitnow.com/api/job-board-api
+// Caching each page for a few minutes so swiping fast doesn't spam them.
+const jobCache = new Map();
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+async function fetchJobs(page) {
+  const cached = jobCache.get(page);
+  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.jobs;
+  }
+
+  const res = await fetch(`https://www.arbeitnow.com/api/job-board-api?page=${page}`);
+  if (!res.ok) {
+    throw new Error(`Arbeitnow API responded with ${res.status}`);
+  }
+  const body = await res.json();
+  const jobs = body.data.map((job) => ({
+    id: job.slug,
+    title: job.title,
+    company: job.company_name,
+    location: job.location || 'Not specified',
+    remote: job.remote,
+    tags: job.tags || [],
+    description: job.description,
+    url: job.url,
+  }));
+
+  jobCache.set(page, { jobs, fetchedAt: Date.now() });
+  return jobs;
+}
+
+app.get('/api/jobs', async (req, res) => {
+  const page = parseInt(req.query.page, 10) || 1;
+  const search = (req.query.search || '').toLowerCase().trim();
+
+  try {
+    let jobs = await fetchJobs(page);
+
+    if (search) {
+      jobs = jobs.filter((job) => {
+        const haystack = [job.title, job.company, ...job.tags].join(' ').toLowerCase();
+        return haystack.includes(search);
+      });
+    }
+
+    res.json({ jobs, page });
+  } catch (err) {
+    console.error('GET /api/jobs failed:', err.message);
+    res.status(502).json({ error: 'Could not reach the job board right now.' });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`WorkLookOut running on http://localhost:${PORT}`);
+});

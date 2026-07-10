@@ -1,0 +1,181 @@
+const stackEl = document.getElementById('card-stack');
+const emptyEl = document.getElementById('empty-state');
+const statusEl = document.getElementById('status-line');
+const searchEl = document.getElementById('search');
+const btnReject = document.getElementById('btn-reject');
+const btnApply = document.getElementById('btn-apply');
+
+let jobs = [];
+let page = 1;
+let currentSearch = '';
+let searchTimer = null;
+
+async function loadJobs(reset) {
+  if (reset) {
+    page = 1;
+    jobs = [];
+  }
+  const params = new URLSearchParams({ page, search: currentSearch });
+  const res = await fetch(`/api/jobs?${params}`);
+  const data = await res.json();
+  jobs = jobs.concat(data.jobs || []);
+  render();
+}
+
+function render() {
+  stackEl.innerHTML = '';
+  if (jobs.length === 0) {
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  // Render up to 3 stacked cards, topmost last child so it's on top visually
+  // but we want the FIRST job to be the interactive top card.
+  const visible = jobs.slice(0, 3).reverse();
+  visible.forEach((job, i) => {
+    const isTop = i === visible.length - 1;
+    const card = buildCard(job, isTop);
+    stackEl.appendChild(card);
+  });
+}
+
+function buildCard(job, interactive) {
+  const card = document.createElement('div');
+  card.className = 'job-card';
+
+  const tags = (job.tags || []).slice(0, 4)
+    .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+    .join('');
+
+  card.innerHTML = `
+    <div class="stamp good">Apply</div>
+    <div class="stamp bad">Skip</div>
+    <h2>${escapeHtml(job.title)}</h2>
+    <div class="company">${escapeHtml(job.company)} — ${escapeHtml(job.location)}${job.remote ? ' · Remote' : ''}</div>
+    <div class="meta">${tags}</div>
+    <div class="description">${job.description ? stripHtml(job.description) : 'No description provided.'}</div>
+  `;
+
+  if (interactive) {
+    enableDrag(card, job);
+  }
+
+  return card;
+}
+
+function stripHtml(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return escapeHtml(div.textContent || div.innerText || '').slice(0, 600);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function enableDrag(card, job) {
+  let startX = 0;
+  let startY = 0;
+  let dx = 0;
+  let dragging = false;
+
+  const goodStamp = card.querySelector('.stamp.good');
+  const badStamp = card.querySelector('.stamp.bad');
+
+  card.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    card.setPointerCapture(e.pointerId);
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const rotate = dx / 12;
+    card.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg)`;
+
+    const strength = Math.min(Math.abs(dx) / 100, 1);
+    if (dx > 0) {
+      goodStamp.style.opacity = strength;
+      badStamp.style.opacity = 0;
+    } else {
+      badStamp.style.opacity = strength;
+      goodStamp.style.opacity = 0;
+    }
+  });
+
+  const finishDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+
+    if (dx > 120) {
+      resolveSwipe(card, job, 'right');
+    } else if (dx < -120) {
+      resolveSwipe(card, job, 'left');
+    } else {
+      card.style.transform = '';
+      goodStamp.style.opacity = 0;
+      badStamp.style.opacity = 0;
+    }
+    dx = 0;
+  };
+
+  card.addEventListener('pointerup', finishDrag);
+  card.addEventListener('pointercancel', finishDrag);
+}
+
+function resolveSwipe(card, job, direction) {
+  const flyX = direction === 'right' ? 600 : -600;
+  card.style.transform = `translate(${flyX}px, -40px) rotate(${direction === 'right' ? 30 : -30}deg)`;
+  card.style.opacity = '0';
+
+  setTimeout(() => {
+    jobs = jobs.filter((j) => j.id !== job.id);
+    render();
+    if (jobs.length < 3) {
+      page += 1;
+      loadJobs(false);
+    }
+  }, 180);
+
+  if (direction === 'right') {
+    apply(job);
+  }
+}
+
+function apply(job) {
+  // TODO: actually send an application (email? their apply form?) - for now
+  // this just marks it so the job doesn't show up again this session.
+  console.log('applied:', job.title, 'at', job.company, job.url);
+  statusEl.textContent = `Marked "${job.title}" as applied.`;
+}
+
+btnReject.addEventListener('click', () => {
+  if (jobs[0]) {
+    const card = stackEl.querySelector('.job-card:last-child');
+    if (card) resolveSwipe(card, jobs[0], 'left');
+  }
+});
+
+btnApply.addEventListener('click', () => {
+  if (jobs[0]) {
+    const card = stackEl.querySelector('.job-card:last-child');
+    if (card) resolveSwipe(card, jobs[0], 'right');
+  }
+});
+
+searchEl.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentSearch = searchEl.value;
+    loadJobs(true);
+  }, 400);
+});
+
+loadJobs(true);

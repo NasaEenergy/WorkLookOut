@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WorkLookOut</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>WorkLookOut</h1>
+    <input id="search" type="text" placeholder="Filter (e.g. python, remote, berlin)" />
+  </header>
+
+  <main>
+    <div id="card-stack"></div>
+    <p id="empty-state" class="hidden">No more jobs right now. Try a different filter or check back later.</p>
+    <p id="status-line"></p>
+
+    <div id="controls">
+      <button id="btn-reject" title="Skip">✕</button>
+      <button id="btn-apply" title="Apply">✓</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
