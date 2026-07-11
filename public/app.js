@@ -4,8 +4,10 @@ const statusEl = document.getElementById('status-line');
 const searchEl = document.getElementById('search');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
+const likedListEl = document.getElementById('liked-list');
 
 let jobs = [];
+let liked = [];
 let page = 1;
 let currentSearch = '';
 let searchTimer = null;
@@ -151,9 +153,18 @@ function resolveSwipe(card, job, direction) {
 
 function apply(job) {
   // TODO: actually send an application (email? their apply form?) - for now
-  // this just marks it so the job doesn't show up again this session.
-  console.log('applied:', job.title, 'at', job.company, job.url);
+  // just keeping track of what got swiped right on, for this session.
+  liked.push(job);
+  renderLiked();
   statusEl.textContent = `Marked "${job.title}" as applied.`;
+}
+
+function renderLiked() {
+  likedListEl.innerHTML = liked
+    .slice()
+    .reverse()
+    .map((job) => `<li>${escapeHtml(job.title)} — ${escapeHtml(job.company)}</li>`)
+    .join('');
 }
 
 btnReject.addEventListener('click', () => {
