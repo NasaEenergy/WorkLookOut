@@ -10,7 +10,9 @@ anywhere yet - it just marks the job as done for the current session (see the
 TODO in `public/app.js`). Haven't figured out yet how applying would even
 work, since most listings only give a public apply URL, not a contact email.
 
-No accounts, no database, no persistence between page reloads.
+No accounts, no database - liked jobs and swipe history are just kept in
+`localStorage`, so they stick around on the same browser/device but nowhere
+else.
 
 ## Setup
 
@@ -26,3 +28,4 @@ Then open http://localhost:3000
 - Search box filters by title/company/tags, client requests `/api/jobs?search=`.
 - Job feed is cached server-side for 5 min per page so swiping fast doesn't
   hammer Arbeitnow's API.
+- Arrow keys work as shortcuts: left to skip, right to apply.
