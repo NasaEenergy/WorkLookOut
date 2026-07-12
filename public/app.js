@@ -91,12 +91,18 @@ function buildCard(job, interactive) {
     .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
     .join('');
 
+  // just the first couple - Arbeitnow's job_types data is messy free text
+  // (see README), showing all of them can get pretty long on some listings
+  const jobTypes = (job.jobTypes || []).slice(0, 2)
+    .map((t) => `<span class="tag job-type">${escapeHtml(t)}</span>`)
+    .join('');
+
   card.innerHTML = `
     <div class="stamp good">Apply</div>
     <div class="stamp bad">Skip</div>
     <h2>${escapeHtml(job.title)}</h2>
     <div class="company">${escapeHtml(job.company)} — ${escapeHtml(job.location)}${job.remote ? ' · Remote' : ''}</div>
-    <div class="meta">${tags}</div>
+    <div class="meta">${jobTypes}${tags}</div>
     <div class="description">${job.description ? stripHtml(job.description) : 'No description provided.'}</div>
   `;
 

@@ -139,6 +139,11 @@ main {
   color: var(--muted);
 }
 
+.job-card .tag.job-type {
+  background: #e3e9f7;
+  color: #3a5aa8;
+}
+
 .job-card .description {
   font-size: 13px;
   line-height: 1.5;
