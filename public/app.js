@@ -207,6 +207,15 @@ btnApply.addEventListener('click', () => {
   }
 });
 
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement === searchEl) return;
+  if (e.key === 'ArrowLeft') {
+    btnReject.click();
+  } else if (e.key === 'ArrowRight') {
+    btnApply.click();
+  }
+});
+
 searchEl.addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
