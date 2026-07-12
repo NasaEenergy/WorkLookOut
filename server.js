@@ -49,6 +49,9 @@ app.get('/api/jobs', async (req, res) => {
   const jobType = (req.query.jobType || '').toLowerCase().trim();
 
   try {
+    // filters only narrow down the jobs already on this page, they don't
+    // search across pages - so a narrow filter can come back with very few
+    // (or zero) results even if matching jobs exist a few pages further in
     let jobs = await fetchJobs(page);
 
     if (search) {

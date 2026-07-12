@@ -19,11 +19,14 @@ let page = 1;
 let currentSearch = '';
 let filterTimer = null;
 
+let loadToken = 0;
+
 async function loadJobs(reset) {
   if (reset) {
     page = 1;
     jobs = [];
   }
+  const token = ++loadToken;
   statusEl.textContent = 'Loading jobs...';
   const params = new URLSearchParams({
     page,
@@ -39,9 +42,13 @@ async function loadJobs(reset) {
     res = await fetch(`/api/jobs?${params}`);
     data = await res.json();
   } catch (err) {
-    statusEl.textContent = 'Could not reach the server.';
+    if (token === loadToken) statusEl.textContent = 'Could not reach the server.';
     return;
   }
+
+  // A newer filter/search change fired its own request while this one was
+  // in flight - drop this response so it can't clobber the newer results.
+  if (token !== loadToken) return;
 
   if (!res.ok) {
     statusEl.textContent = data.error || 'Could not load jobs.';
@@ -133,6 +140,8 @@ function enableDrag(card, job) {
     if (!dragging) return;
     dx = e.clientX - startX;
     const dy = e.clientY - startY;
+    // /12 for rotation and /100 for stamp fade are just numbers that felt
+    // right when dragging a card around, not calculated from anything
     const rotate = dx / 12;
     card.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg)`;
 
@@ -178,6 +187,8 @@ function resolveSwipe(card, job, direction) {
   card.style.transform = `translate(${flyX}px, -40px) rotate(${direction === 'right' ? 30 : -30}deg)`;
   card.style.opacity = '0';
 
+  // 200ms has to match the transition time on .job-card in style.css,
+  // otherwise the card gets ripped out of the DOM mid-animation
   setTimeout(() => {
     jobs = jobs.filter((j) => j.id !== job.id);
     render();
@@ -188,7 +199,7 @@ function resolveSwipe(card, job, direction) {
     swiping = false;
     btnReject.disabled = false;
     btnApply.disabled = false;
-  }, 180);
+  }, 200);
 
   seen.add(job.id);
   localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
@@ -241,6 +252,8 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// search/location/job type share one timer on purpose - typing in one
+// cancels any pending fetch from another so we don't fire a request per field
 searchEl.addEventListener('input', () => {
   clearTimeout(filterTimer);
   filterTimer = setTimeout(() => {
