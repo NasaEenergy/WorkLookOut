@@ -21,11 +21,13 @@ async function loadJobs(reset) {
     page = 1;
     jobs = [];
   }
+  statusEl.textContent = 'Loading jobs...';
   const params = new URLSearchParams({ page, search: currentSearch });
   const res = await fetch(`/api/jobs?${params}`);
   const data = await res.json();
   const fresh = (data.jobs || []).filter((job) => !seen.has(job.id));
   jobs = jobs.concat(fresh);
+  statusEl.textContent = '';
   render();
 }
 
