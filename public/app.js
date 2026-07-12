@@ -48,6 +48,9 @@ async function loadJobs(reset) {
 function render() {
   stackEl.innerHTML = '';
   if (jobs.length === 0) {
+    emptyEl.textContent = currentSearch
+      ? `No jobs match "${currentSearch}". Try a different search.`
+      : 'No more jobs right now. Check back later.';
     emptyEl.classList.remove('hidden');
     return;
   }
