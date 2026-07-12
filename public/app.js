@@ -6,8 +6,12 @@ const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
 
+const LIKED_KEY = 'worklookout:liked';
+const SEEN_KEY = 'worklookout:seen';
+
 let jobs = [];
-let liked = [];
+let liked = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]');
+let seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
 let page = 1;
 let currentSearch = '';
 let searchTimer = null;
@@ -20,7 +24,8 @@ async function loadJobs(reset) {
   const params = new URLSearchParams({ page, search: currentSearch });
   const res = await fetch(`/api/jobs?${params}`);
   const data = await res.json();
-  jobs = jobs.concat(data.jobs || []);
+  const fresh = (data.jobs || []).filter((job) => !seen.has(job.id));
+  jobs = jobs.concat(fresh);
   render();
 }
 
@@ -146,6 +151,9 @@ function resolveSwipe(card, job, direction) {
     }
   }, 180);
 
+  seen.add(job.id);
+  localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+
   if (direction === 'right') {
     apply(job);
   }
@@ -153,8 +161,10 @@ function resolveSwipe(card, job, direction) {
 
 function apply(job) {
   // TODO: actually send an application (email? their apply form?) - for now
-  // just keeping track of what got swiped right on, for this session.
+  // just keeping track of what got swiped right on, saved so it survives
+  // a page reload.
   liked.push(job);
+  localStorage.setItem(LIKED_KEY, JSON.stringify(liked));
   renderLiked();
   statusEl.textContent = `Marked "${job.title}" as applied.`;
 }
@@ -190,3 +200,4 @@ searchEl.addEventListener('input', () => {
 });
 
 loadJobs(true);
+renderLiked();
