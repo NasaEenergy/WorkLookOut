@@ -5,6 +5,7 @@ const searchEl = document.getElementById('search');
 const remoteOnlyEl = document.getElementById('remote-only');
 const locationEl = document.getElementById('location-filter');
 const jobTypeEl = document.getElementById('job-type-filter');
+const clearFiltersEl = document.getElementById('clear-filters');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
@@ -279,6 +280,15 @@ jobTypeEl.addEventListener('input', () => {
 });
 
 remoteOnlyEl.addEventListener('change', () => {
+  loadJobs(true);
+});
+
+clearFiltersEl.addEventListener('click', () => {
+  searchEl.value = '';
+  locationEl.value = '';
+  jobTypeEl.value = '';
+  remoteOnlyEl.checked = false;
+  currentSearch = '';
   loadJobs(true);
 });
 

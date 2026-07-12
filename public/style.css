@@ -75,6 +75,21 @@ header h1 {
   font-size: 13px;
 }
 
+#clear-filters {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#clear-filters:hover {
+  filter: brightness(0.96);
+}
+
 main {
   max-width: 420px;
   margin: 40px auto 0;
