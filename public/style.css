@@ -209,3 +209,23 @@ main {
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
+
+@media (max-width: 480px) {
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #search {
+    width: 100%;
+  }
+
+  main {
+    margin-top: 20px;
+  }
+
+  #card-stack {
+    height: 60vh;
+  }
+}
