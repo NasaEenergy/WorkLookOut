@@ -26,6 +26,7 @@ Then open http://localhost:3000
 ## Notes
 
 - Search box filters by title/company/tags, client requests `/api/jobs?search=`.
+- "Remote only" checkbox adds `&remote=true` to that same request.
 - Job feed is cached server-side for 5 min per page so swiping fast doesn't
   hammer Arbeitnow's API.
 - Arrow keys work as shortcuts: left to skip, right to apply.

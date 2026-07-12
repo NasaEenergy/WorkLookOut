@@ -2,6 +2,7 @@ const stackEl = document.getElementById('card-stack');
 const emptyEl = document.getElementById('empty-state');
 const statusEl = document.getElementById('status-line');
 const searchEl = document.getElementById('search');
+const remoteOnlyEl = document.getElementById('remote-only');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
@@ -22,7 +23,7 @@ async function loadJobs(reset) {
     jobs = [];
   }
   statusEl.textContent = 'Loading jobs...';
-  const params = new URLSearchParams({ page, search: currentSearch });
+  const params = new URLSearchParams({ page, search: currentSearch, remote: remoteOnlyEl.checked });
 
   let res;
   let data;
@@ -48,8 +49,9 @@ async function loadJobs(reset) {
 function render() {
   stackEl.innerHTML = '';
   if (jobs.length === 0) {
-    emptyEl.textContent = currentSearch
-      ? `No jobs match "${currentSearch}". Try a different search.`
+    const filtered = currentSearch || remoteOnlyEl.checked;
+    emptyEl.textContent = filtered
+      ? 'No jobs match your filters. Try loosening them.'
       : 'No more jobs right now. Check back later.';
     emptyEl.classList.remove('hidden');
     return;
@@ -235,6 +237,10 @@ searchEl.addEventListener('input', () => {
     currentSearch = searchEl.value;
     loadJobs(true);
   }, 400);
+});
+
+remoteOnlyEl.addEventListener('change', () => {
+  loadJobs(true);
 });
 
 loadJobs(true);

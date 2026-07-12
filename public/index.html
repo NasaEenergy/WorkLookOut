@@ -9,7 +9,13 @@
 <body>
   <header>
     <h1>WorkLookOut</h1>
-    <input id="search" type="text" placeholder="Filter (e.g. python, remote, berlin)" />
+    <div id="filters">
+      <input id="search" type="text" placeholder="Filter (e.g. python, berlin)" />
+      <label id="remote-toggle">
+        <input id="remote-only" type="checkbox" />
+        Remote only
+      </label>
+    </div>
   </header>
 
   <main>

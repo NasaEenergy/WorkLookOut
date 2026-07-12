@@ -43,6 +43,7 @@ async function fetchJobs(page) {
 app.get('/api/jobs', async (req, res) => {
   const page = parseInt(req.query.page, 10) || 1;
   const search = (req.query.search || '').toLowerCase().trim();
+  const remoteOnly = req.query.remote === 'true';
 
   try {
     let jobs = await fetchJobs(page);
@@ -52,6 +53,10 @@ app.get('/api/jobs', async (req, res) => {
         const haystack = [job.title, job.company, ...job.tags].join(' ').toLowerCase();
         return haystack.includes(search);
       });
+    }
+
+    if (remoteOnly) {
+      jobs = jobs.filter((job) => job.remote);
     }
 
     res.json({ jobs, page });
