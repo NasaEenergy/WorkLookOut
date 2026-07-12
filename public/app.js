@@ -3,6 +3,8 @@ const emptyEl = document.getElementById('empty-state');
 const statusEl = document.getElementById('status-line');
 const searchEl = document.getElementById('search');
 const remoteOnlyEl = document.getElementById('remote-only');
+const locationEl = document.getElementById('location-filter');
+const jobTypeEl = document.getElementById('job-type-filter');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
@@ -15,7 +17,7 @@ let liked = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]');
 let seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
 let page = 1;
 let currentSearch = '';
-let searchTimer = null;
+let filterTimer = null;
 
 async function loadJobs(reset) {
   if (reset) {
@@ -23,7 +25,13 @@ async function loadJobs(reset) {
     jobs = [];
   }
   statusEl.textContent = 'Loading jobs...';
-  const params = new URLSearchParams({ page, search: currentSearch, remote: remoteOnlyEl.checked });
+  const params = new URLSearchParams({
+    page,
+    search: currentSearch,
+    remote: remoteOnlyEl.checked,
+    location: locationEl.value,
+    jobType: jobTypeEl.value,
+  });
 
   let res;
   let data;
@@ -49,7 +57,7 @@ async function loadJobs(reset) {
 function render() {
   stackEl.innerHTML = '';
   if (jobs.length === 0) {
-    const filtered = currentSearch || remoteOnlyEl.checked;
+    const filtered = currentSearch || remoteOnlyEl.checked || locationEl.value || jobTypeEl.value;
     emptyEl.textContent = filtered
       ? 'No jobs match your filters. Try loosening them.'
       : 'No more jobs right now. Check back later.';
@@ -222,8 +230,10 @@ btnApply.addEventListener('click', () => {
   }
 });
 
+const textFilterEls = [searchEl, locationEl, jobTypeEl];
+
 document.addEventListener('keydown', (e) => {
-  if (document.activeElement === searchEl) return;
+  if (textFilterEls.includes(document.activeElement)) return;
   if (e.key === 'ArrowLeft') {
     btnReject.click();
   } else if (e.key === 'ArrowRight') {
@@ -232,11 +242,21 @@ document.addEventListener('keydown', (e) => {
 });
 
 searchEl.addEventListener('input', () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => {
     currentSearch = searchEl.value;
     loadJobs(true);
   }, 400);
+});
+
+locationEl.addEventListener('input', () => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => loadJobs(true), 400);
+});
+
+jobTypeEl.addEventListener('input', () => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => loadJobs(true), 400);
 });
 
 remoteOnlyEl.addEventListener('change', () => {

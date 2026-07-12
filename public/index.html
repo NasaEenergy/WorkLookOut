@@ -10,13 +10,18 @@
   <header>
     <h1>WorkLookOut</h1>
     <div id="filters">
-      <input id="search" type="text" placeholder="Filter (e.g. python, berlin)" />
+      <input id="search" type="text" placeholder="Filter (e.g. python, react)" />
       <label id="remote-toggle">
         <input id="remote-only" type="checkbox" />
         Remote only
       </label>
     </div>
   </header>
+
+  <section id="more-filters">
+    <input id="location-filter" type="text" placeholder="Location (e.g. berlin)" />
+    <input id="job-type-filter" type="text" placeholder="Job type (e.g. contract)" />
+  </section>
 
   <main>
     <div id="card-stack"></div>

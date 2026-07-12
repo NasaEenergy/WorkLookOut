@@ -27,6 +27,11 @@ Then open http://localhost:3000
 
 - Search box filters by title/company/tags, client requests `/api/jobs?search=`.
 - "Remote only" checkbox adds `&remote=true` to that same request.
+- The row below the header (location + job type) adds `&location=` and
+  `&jobType=` - both substring matches, same as search. Job type matches
+  against Arbeitnow's `job_types` field, which is a bit messy/inconsistent
+  in their data (mixed English/German, free text), so don't expect a clean
+  dropdown of options here - it's just a text filter.
 - Job feed is cached server-side for 5 min per page so swiping fast doesn't
   hammer Arbeitnow's API.
 - Arrow keys work as shortcuts: left to skip, right to apply.

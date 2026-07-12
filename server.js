@@ -32,6 +32,7 @@ async function fetchJobs(page) {
     location: job.location || 'Not specified',
     remote: job.remote,
     tags: job.tags || [],
+    jobTypes: job.job_types || [],
     description: job.description,
     url: job.url,
   }));
@@ -44,6 +45,8 @@ app.get('/api/jobs', async (req, res) => {
   const page = parseInt(req.query.page, 10) || 1;
   const search = (req.query.search || '').toLowerCase().trim();
   const remoteOnly = req.query.remote === 'true';
+  const location = (req.query.location || '').toLowerCase().trim();
+  const jobType = (req.query.jobType || '').toLowerCase().trim();
 
   try {
     let jobs = await fetchJobs(page);
@@ -57,6 +60,16 @@ app.get('/api/jobs', async (req, res) => {
 
     if (remoteOnly) {
       jobs = jobs.filter((job) => job.remote);
+    }
+
+    if (location) {
+      jobs = jobs.filter((job) => job.location.toLowerCase().includes(location));
+    }
+
+    if (jobType) {
+      jobs = jobs.filter((job) =>
+        job.jobTypes.some((t) => t.toLowerCase().includes(jobType))
+      );
     }
 
     res.json({ jobs, page });
