@@ -153,7 +153,12 @@ function enableDrag(card, job) {
   card.addEventListener('pointercancel', finishDrag);
 }
 
+let swiping = false;
+
 function resolveSwipe(card, job, direction) {
+  if (swiping) return;
+  swiping = true;
+
   const flyX = direction === 'right' ? 600 : -600;
   card.style.transform = `translate(${flyX}px, -40px) rotate(${direction === 'right' ? 30 : -30}deg)`;
   card.style.opacity = '0';
@@ -165,6 +170,7 @@ function resolveSwipe(card, job, direction) {
       page += 1;
       loadJobs(false);
     }
+    swiping = false;
   }, 180);
 
   seen.add(job.id);
