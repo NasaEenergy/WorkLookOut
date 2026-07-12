@@ -185,6 +185,11 @@ main {
   filter: brightness(0.96);
 }
 
+#controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 #liked {
   max-width: 420px;
   margin: 0 auto 60px;

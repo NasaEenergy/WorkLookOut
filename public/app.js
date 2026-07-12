@@ -158,6 +158,8 @@ let swiping = false;
 function resolveSwipe(card, job, direction) {
   if (swiping) return;
   swiping = true;
+  btnReject.disabled = true;
+  btnApply.disabled = true;
 
   const flyX = direction === 'right' ? 600 : -600;
   card.style.transform = `translate(${flyX}px, -40px) rotate(${direction === 'right' ? 30 : -30}deg)`;
@@ -171,6 +173,8 @@ function resolveSwipe(card, job, direction) {
       loadJobs(false);
     }
     swiping = false;
+    btnReject.disabled = false;
+    btnApply.disabled = false;
   }, 180);
 
   seen.add(job.id);
