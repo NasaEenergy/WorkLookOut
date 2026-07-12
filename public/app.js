@@ -23,8 +23,22 @@ async function loadJobs(reset) {
   }
   statusEl.textContent = 'Loading jobs...';
   const params = new URLSearchParams({ page, search: currentSearch });
-  const res = await fetch(`/api/jobs?${params}`);
-  const data = await res.json();
+
+  let res;
+  let data;
+  try {
+    res = await fetch(`/api/jobs?${params}`);
+    data = await res.json();
+  } catch (err) {
+    statusEl.textContent = 'Could not reach the server.';
+    return;
+  }
+
+  if (!res.ok) {
+    statusEl.textContent = data.error || 'Could not load jobs.';
+    return;
+  }
+
   const fresh = (data.jobs || []).filter((job) => !seen.has(job.id));
   jobs = jobs.concat(fresh);
   statusEl.textContent = '';
