@@ -221,8 +221,10 @@ function resolveSwipe(card, job, direction) {
 function apply(job) {
   // TODO: actually send an application (email? their apply form?) - for now
   // just keeping track of what got swiped right on, saved so it survives
-  // a page reload.
-  liked.push(job);
+  // a page reload. Only storing the fields the liked list actually renders -
+  // the full job object also carries the whole description text, which adds
+  // up fast in localStorage over a long swiping session.
+  liked.push({ id: job.id, title: job.title, company: job.company, url: job.url });
   localStorage.setItem(LIKED_KEY, JSON.stringify(liked));
   renderLiked();
   statusEl.textContent = `Marked "${job.title}" as applied.`;
