@@ -35,3 +35,4 @@ Then open http://localhost:3000
 - Job feed is cached server-side for 5 min per page so swiping fast doesn't
   hammer Arbeitnow's API.
 - Arrow keys work as shortcuts: left to skip, right to apply.
+- "Dark mode" button toggles theme and remembers your choice in `localStorage`.

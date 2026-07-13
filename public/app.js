@@ -6,12 +6,14 @@ const remoteOnlyEl = document.getElementById('remote-only');
 const locationEl = document.getElementById('location-filter');
 const jobTypeEl = document.getElementById('job-type-filter');
 const clearFiltersEl = document.getElementById('clear-filters');
+const themeToggleEl = document.getElementById('theme-toggle');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
 
 const LIKED_KEY = 'worklookout:liked';
 const SEEN_KEY = 'worklookout:seen';
+const THEME_KEY = 'worklookout:theme';
 
 let jobs = [];
 let liked = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]');
@@ -299,5 +301,19 @@ clearFiltersEl.addEventListener('click', () => {
   loadJobs(true);
 });
 
+let theme = localStorage.getItem(THEME_KEY) || 'light';
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggleEl.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+}
+
+themeToggleEl.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, theme);
+  applyTheme();
+});
+
+applyTheme();
 loadJobs(true);
 renderLiked();
