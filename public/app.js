@@ -288,6 +288,9 @@ remoteOnlyEl.addEventListener('change', () => {
 });
 
 clearFiltersEl.addEventListener('click', () => {
+  // otherwise a debounced fetch from whatever you were just typing can still
+  // fire right after this and re-run with the (now cleared) field values
+  clearTimeout(filterTimer);
   searchEl.value = '';
   locationEl.value = '';
   jobTypeEl.value = '';
