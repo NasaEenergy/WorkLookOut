@@ -37,6 +37,15 @@ async function fetchJobs(page) {
     url: job.url,
   }));
 
+  // pages never got removed from the cache once added, so a long session
+  // that keeps paging forward would just keep growing this map forever -
+  // sweep out anything past its TTL whenever we're about to add to it
+  for (const [cachedPage, entry] of jobCache) {
+    if (Date.now() - entry.fetchedAt >= CACHE_TTL_MS) {
+      jobCache.delete(cachedPage);
+    }
+  }
+
   jobCache.set(page, { jobs, fetchedAt: Date.now() });
   return jobs;
 }
