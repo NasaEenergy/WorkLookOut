@@ -117,7 +117,9 @@ function buildCard(job, interactive) {
 function stripHtml(html) {
   const div = document.createElement('div');
   div.innerHTML = html;
-  return escapeHtml(div.textContent || div.innerText || '').slice(0, 600);
+  const text = div.textContent || div.innerText || '';
+  const truncated = text.length > 600;
+  return escapeHtml(text.slice(0, 600)) + (truncated ? '…' : '');
 }
 
 function escapeHtml(str) {
