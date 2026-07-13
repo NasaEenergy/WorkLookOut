@@ -51,7 +51,8 @@ async function fetchJobs(page) {
 }
 
 app.get('/api/jobs', async (req, res) => {
-  const page = parseInt(req.query.page, 10) || 1;
+  // `|| 1` alone only catches 0/NaN, a negative number sails right through
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const search = (req.query.search || '').toLowerCase().trim();
   const remoteOnly = req.query.remote === 'true';
   const location = (req.query.location || '').toLowerCase().trim();
