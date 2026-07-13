@@ -165,6 +165,10 @@ main {
   color: #3a3a3a;
   overflow-y: auto;
   flex: 1;
+  /* .job-card disables touch-action entirely for the swipe drag, which was
+     also blocking touch-scrolling long descriptions - allow vertical pan
+     here specifically. Only tested with a mouse, not on an actual phone */
+  touch-action: pan-y;
 }
 
 .job-card .stamp {
