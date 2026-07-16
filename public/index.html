@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>WorkLookOut</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <!-- set the theme before anything renders, otherwise dark mode users see
+       a flash of the light theme first since app.js only runs at the bottom
+       of the page -->
+  <script>
+    if (localStorage.getItem('worklookout:theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
