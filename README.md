@@ -5,23 +5,37 @@ Swipe through job listings. Pulls live listings from
 
 ## Status
 
-Early WIP. Job feed + swiping work. "Apply" doesn't actually send anything
-anywhere yet - it just marks the job as done for the current session (see the
-TODO in `public/app.js`). Haven't figured out yet how applying would even
-work, since most listings only give a public apply URL, not a contact email.
+Job feed + swiping work. Swiping right now actually emails your CV via SMTP,
+with an optional cover note, using whatever CV you've uploaded through the
+"Applying" section. See the [Applying](#applying) section below for the
+important catch on where that email actually goes.
 
 No accounts, no database - liked jobs and swipe history are just kept in
 `localStorage`, so they stick around on the same browser/device but nowhere
-else.
+else. The CV itself lives on the server in `uploads/` (gitignored), since
+it's a real file, not something that belongs in `localStorage`.
 
 ## Setup
 
 ```
 npm install
+cp .env.example .env   # fill in SMTP creds, or leave blank to just queue
 npm start
 ```
 
 Then open http://localhost:3000
+
+## Applying
+
+Upload a CV (pdf/doc/docx, 5MB max) and optionally write a cover note in the
+"Applying" section - both get used for every job you swipe right on.
+
+**Important:** none of these free job listings give a real recruiter email,
+only a public apply URL. So instead of guessing at an address, applying
+always sends to `TEST_TO_EMAIL` from `.env` (defaults to your own `SMTP_USER`)
+- treat it as a dry run against your own inbox, not real outreach. If `.env`
+isn't filled in at all, applying still "works" in the sense that it tracks
+the swipe and doesn't error, it just skips sending and tells you why.
 
 ## Notes
 

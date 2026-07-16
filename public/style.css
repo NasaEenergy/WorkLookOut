@@ -130,6 +130,68 @@ header h1 {
   filter: brightness(0.96);
 }
 
+#apply-setup {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+#apply-setup h2 {
+  font-size: 14px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 10px;
+}
+
+#cv-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+#cv-file {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+#cv-upload-btn {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#cv-upload-btn:hover {
+  filter: brightness(0.96);
+}
+
+#cv-status {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+#apply-message {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
 main {
   max-width: 420px;
   margin: 40px auto 0;
@@ -331,6 +393,10 @@ main {
   }
 
   #more-filters {
+    flex-direction: column;
+  }
+
+  #cv-row {
     flex-direction: column;
   }
 

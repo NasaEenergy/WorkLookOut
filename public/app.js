@@ -7,6 +7,10 @@ const locationEl = document.getElementById('location-filter');
 const jobTypeEl = document.getElementById('job-type-filter');
 const clearFiltersEl = document.getElementById('clear-filters');
 const themeToggleEl = document.getElementById('theme-toggle');
+const cvFileEl = document.getElementById('cv-file');
+const cvUploadBtnEl = document.getElementById('cv-upload-btn');
+const cvStatusEl = document.getElementById('cv-status');
+const applyMessageEl = document.getElementById('apply-message');
 const btnReject = document.getElementById('btn-reject');
 const btnApply = document.getElementById('btn-apply');
 const likedListEl = document.getElementById('liked-list');
@@ -14,6 +18,7 @@ const likedListEl = document.getElementById('liked-list');
 const LIKED_KEY = 'worklookout:liked';
 const SEEN_KEY = 'worklookout:seen';
 const THEME_KEY = 'worklookout:theme';
+const MESSAGE_KEY = 'worklookout:message';
 
 let jobs = [];
 let liked = JSON.parse(localStorage.getItem(LIKED_KEY) || '[]');
@@ -220,16 +225,38 @@ function resolveSwipe(card, job, direction) {
   }
 }
 
-function apply(job) {
-  // TODO: actually send an application (email? their apply form?) - for now
-  // just keeping track of what got swiped right on, saved so it survives
-  // a page reload. Only storing the fields the liked list actually renders -
-  // the full job object also carries the whole description text, which adds
-  // up fast in localStorage over a long swiping session.
+async function apply(job) {
+  // Only storing the fields the liked list actually renders - the full job
+  // object also carries the whole description text, which adds up fast in
+  // localStorage over a long swiping session. Tracked regardless of whether
+  // the email below actually goes out, so this stays a record of what you
+  // swiped right on, not just what got sent.
   liked.push({ id: job.id, title: job.title, company: job.company, url: job.url });
   localStorage.setItem(LIKED_KEY, JSON.stringify(liked));
   renderLiked();
-  statusEl.textContent = `Marked "${job.title}" as applied.`;
+
+  statusEl.textContent = `Applying to ${job.title} at ${job.company}...`;
+  try {
+    const res = await fetch('/api/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: job.title,
+        company: job.company,
+        message: applyMessageEl.value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.textContent = data.error || 'Could not apply.';
+      return;
+    }
+    statusEl.textContent = data.emailSent
+      ? `Sent application to ${job.company}.`
+      : `Marked "${job.title}" as applied (${data.reason || 'not sent'}).`;
+  } catch (err) {
+    statusEl.textContent = 'Could not reach the server to apply.';
+  }
 }
 
 function renderLiked() {
@@ -314,6 +341,44 @@ themeToggleEl.addEventListener('click', () => {
   applyTheme();
 });
 
+applyMessageEl.value = localStorage.getItem(MESSAGE_KEY) || '';
+applyMessageEl.addEventListener('input', () => {
+  localStorage.setItem(MESSAGE_KEY, applyMessageEl.value);
+});
+
+async function loadCvStatus() {
+  try {
+    const res = await fetch('/api/cv');
+    const data = await res.json();
+    cvStatusEl.textContent = data.filename ? `CV on file: ${data.filename}` : 'No CV uploaded yet.';
+  } catch (err) {
+    cvStatusEl.textContent = '';
+  }
+}
+
+cvUploadBtnEl.addEventListener('click', async () => {
+  const file = cvFileEl.files[0];
+  if (!file) {
+    cvStatusEl.textContent = 'Choose a file first.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('cv', file);
+  cvStatusEl.textContent = 'Uploading...';
+
+  try {
+    const res = await fetch('/api/cv', { method: 'POST', body: formData });
+    const data = await res.json();
+    cvStatusEl.textContent = res.ok
+      ? `CV on file: ${data.filename}`
+      : data.error || 'Upload failed.';
+  } catch (err) {
+    cvStatusEl.textContent = 'Could not reach the server.';
+  }
+});
+
 applyTheme();
 loadJobs(true);
 renderLiked();
+loadCvStatus();
