@@ -10,6 +10,7 @@
   --tag-bg: #eeece4;
   --tag-type-bg: #e3e9f7;
   --tag-type-text: #3a5aa8;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
@@ -24,6 +25,7 @@
   --tag-bg: #333029;
   --tag-type-bg: #29324a;
   --tag-type-text: #9db4e8;
+  color-scheme: dark;
 }
 
 * {
@@ -64,6 +66,8 @@ header h1 {
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 14px;
+  background: var(--card-bg);
+  color: var(--text);
 }
 
 #remote-toggle {
@@ -107,6 +111,8 @@ header h1 {
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 13px;
+  background: var(--card-bg);
+  color: var(--text);
 }
 
 #clear-filters {
