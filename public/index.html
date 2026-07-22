@@ -19,6 +19,20 @@
   <header>
     <h1>WorkLookOut</h1>
     <div id="filters">
+      <!-- keep in sync with ADZUNA_COUNTRIES in server.js -->
+      <select id="country">
+        <option value="">All countries</option>
+        <option value="gb">United Kingdom</option>
+        <option value="de">Germany</option>
+        <option value="fr">France</option>
+        <option value="nl">Netherlands</option>
+        <option value="pl">Poland</option>
+        <option value="ch">Switzerland</option>
+        <option value="be">Belgium</option>
+        <option value="es">Spain</option>
+        <option value="at">Austria</option>
+        <option value="it">Italy</option>
+      </select>
       <input id="search" type="text" placeholder="Filter (e.g. python, react)" />
       <label id="remote-toggle">
         <input id="remote-only" type="checkbox" />

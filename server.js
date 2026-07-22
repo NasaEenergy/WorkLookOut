@@ -154,6 +154,68 @@ async function fetchJobs(page) {
   return jobs;
 }
 
+// Arbeitnow has no country field at all, so real per-country search needs a
+// different API. Adzuna has real per-country endpoints but only for these -
+// no free/instant-signup API covers all of Europe (checked Careerjet and
+// Jooble too - Careerjet needs a manual partner-account approval, and
+// neither of them cleanly covers every country either). This list has to
+// stay in sync with the <select id="country"> options in index.html.
+const ADZUNA_COUNTRIES = new Set(['gb', 'de', 'fr', 'nl', 'pl', 'ch', 'be', 'es', 'at', 'it']);
+const adzunaCache = new Map();
+
+function humanize(s) {
+  return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+async function fetchAdzunaJobs(country, page, { what, where, remote, jobType }) {
+  const { ADZUNA_APP_ID, ADZUNA_APP_KEY } = process.env;
+  if (!ADZUNA_APP_ID || !ADZUNA_APP_KEY) {
+    throw new Error('ADZUNA_NOT_CONFIGURED');
+  }
+
+  // Adzuna doesn't have a structured "remote" flag or free-text job types
+  // like Arbeitnow does, so those just get folded into the keyword search
+  // instead - a best-effort keyword match, not a real structured filter
+  const keywords = [what, remote ? 'remote' : '', jobType].filter(Boolean).join(' ');
+  const cacheKey = JSON.stringify({ country, page, keywords, where });
+  const cached = adzunaCache.get(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.jobs;
+  }
+
+  const params = new URLSearchParams({
+    app_id: ADZUNA_APP_ID,
+    app_key: ADZUNA_APP_KEY,
+    results_per_page: '20',
+    'content-type': 'application/json',
+  });
+  if (keywords) params.set('what', keywords);
+  if (where) params.set('where', where);
+
+  const res = await fetch(`https://api.adzuna.com/v1/api/jobs/${country}/search/${page}?${params}`);
+  if (!res.ok) {
+    throw new Error(`Adzuna API responded with ${res.status}`);
+  }
+  const body = await res.json();
+  const jobs = (body.results || []).map((job) => ({
+    id: String(job.id),
+    title: job.title,
+    company: job.company?.display_name || 'Unknown',
+    location: job.location?.display_name || 'Not specified',
+    remote: /remote/i.test(`${job.title} ${job.location?.display_name || ''}`),
+    tags: job.category?.label ? [job.category.label] : [],
+    jobTypes: [job.contract_time, job.contract_type].filter(Boolean).map(humanize),
+    description: job.description || '',
+    url: job.redirect_url,
+  }));
+
+  for (const [key, entry] of adzunaCache) {
+    if (Date.now() - entry.fetchedAt >= CACHE_TTL_MS) adzunaCache.delete(key);
+  }
+  adzunaCache.set(cacheKey, { jobs, fetchedAt: Date.now() });
+  return jobs;
+}
+
 app.get('/api/jobs', async (req, res) => {
   // `|| 1` alone only catches 0/NaN, a negative number sails right through
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -161,6 +223,23 @@ app.get('/api/jobs', async (req, res) => {
   const remoteOnly = req.query.remote === 'true';
   const location = (req.query.location || '').toLowerCase().trim();
   const jobType = (req.query.jobType || '').toLowerCase().trim();
+  const country = (req.query.country || '').toLowerCase().trim();
+
+  if (country) {
+    if (!ADZUNA_COUNTRIES.has(country)) {
+      return res.status(400).json({ error: `Unsupported country "${country}".` });
+    }
+    try {
+      const jobs = await fetchAdzunaJobs(country, page, { what: search, where: location, remote: remoteOnly, jobType });
+      return res.json({ jobs, page });
+    } catch (err) {
+      if (err.message === 'ADZUNA_NOT_CONFIGURED') {
+        return res.status(400).json({ error: 'Country search needs an Adzuna API key - add ADZUNA_APP_ID/ADZUNA_APP_KEY to .env.' });
+      }
+      console.error(`GET /api/jobs (country=${country}) failed:`, err.message);
+      return res.status(502).json({ error: 'Could not reach Adzuna right now.' });
+    }
+  }
 
   try {
     // filters only narrow down the jobs already on this page, they don't

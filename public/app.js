@@ -1,6 +1,7 @@
 const stackEl = document.getElementById('card-stack');
 const emptyEl = document.getElementById('empty-state');
 const statusEl = document.getElementById('status-line');
+const countryEl = document.getElementById('country');
 const searchEl = document.getElementById('search');
 const remoteOnlyEl = document.getElementById('remote-only');
 const locationEl = document.getElementById('location-filter');
@@ -42,6 +43,7 @@ async function loadJobs(reset) {
     remote: remoteOnlyEl.checked,
     location: locationEl.value,
     jobType: jobTypeEl.value,
+    country: countryEl.value,
   });
 
   let res;
@@ -72,7 +74,7 @@ async function loadJobs(reset) {
 function render() {
   stackEl.innerHTML = '';
   if (jobs.length === 0) {
-    const filtered = currentSearch || remoteOnlyEl.checked || locationEl.value || jobTypeEl.value;
+    const filtered = currentSearch || remoteOnlyEl.checked || locationEl.value || jobTypeEl.value || countryEl.value;
     emptyEl.textContent = filtered
       ? 'No jobs match your filters. Try loosening them.'
       : 'No more jobs right now. Check back later.';
@@ -316,6 +318,10 @@ remoteOnlyEl.addEventListener('change', () => {
   loadJobs(true);
 });
 
+countryEl.addEventListener('change', () => {
+  loadJobs(true);
+});
+
 clearFiltersEl.addEventListener('click', () => {
   // otherwise a debounced fetch from whatever you were just typing can still
   // fire right after this and re-run with the (now cleared) field values
@@ -324,6 +330,7 @@ clearFiltersEl.addEventListener('click', () => {
   locationEl.value = '';
   jobTypeEl.value = '';
   remoteOnlyEl.checked = false;
+  countryEl.value = '';
   currentSearch = '';
   loadJobs(true);
 });

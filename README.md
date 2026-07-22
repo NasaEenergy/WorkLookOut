@@ -1,7 +1,11 @@
 # WorkLookOut
 
-Swipe through job listings. Pulls live listings from
-[Arbeitnow](https://www.arbeitnow.com/api/job-board-api) (free, no API key).
+Swipe through job listings. Default feed is
+[Arbeitnow](https://www.arbeitnow.com/api/job-board-api) (free, no API key,
+mostly German/DACH-region jobs, no country filter). Picking a country from
+the dropdown switches that request to [Adzuna](https://developer.adzuna.com/)
+instead, which has real per-country data but only for 10 countries and needs
+a free API key - see [Country search](#country-search) below.
 
 ## Status
 
@@ -19,11 +23,37 @@ it's a real file, not something that belongs in `localStorage`.
 
 ```
 npm install
-cp .env.example .env   # fill in SMTP creds, or leave blank to just queue
+cp .env.example .env   # fill in SMTP/Adzuna creds, or leave blank
 npm start
 ```
 
 Then open http://localhost:3000
+
+## Country search
+
+"All countries" (the default) is the Arbeitnow feed, no key needed, works
+out of the box. Picking one of the other 10 countries in the dropdown (UK,
+Germany, France, Netherlands, Poland, Switzerland, Belgium, Spain, Austria,
+Italy) switches to Adzuna for real per-country results - but that needs
+`ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in `.env` (free instant signup at
+developer.adzuna.com), otherwise picking a country just shows an error
+telling you that.
+
+Those 10 are genuinely it - checked, no free/instant-signup API covers all
+of Europe. Careerjet has a couple more countries (e.g. Hungary) but needs a
+manual partner-account approval instead of an instant key, so it's not
+wired up here.
+
+Free tier is 1,000 Adzuna calls/month, which is not a lot - each page of
+swiping is one call, so a single heavy testing session can eat into that
+noticeably. There's server-side caching per (country, page, filters) for
+5 min to take some of the edge off, same idea as the Arbeitnow cache.
+
+Also worth knowing: Adzuna doesn't have a structured "remote" flag or
+free-text job types the way Arbeitnow does, so when a country is selected,
+the "Remote only" checkbox and the "Job type" filter just get folded into
+the keyword search instead of being real structured filters - best-effort,
+not exact.
 
 ## Applying
 
